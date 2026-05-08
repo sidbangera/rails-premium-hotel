@@ -1,0 +1,69 @@
+<div class="container mt-5 mb-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="heritage-title mb-1">Command Center</h2>
+      <p class="text-muted" style="font-family: 'Playfair Display', serif; font-style: italic;">The Ananda Heritage Management</p>
+    </div>
+  </div>
+
+  <!-- Quick Stats -->
+  <div class="row mb-5">
+    <div class="col-md-6">
+      <div class="card heritage-card border-0 shadow-sm p-4 text-center h-100">
+        <h5 class="text-muted text-uppercase fw-bold mb-3">Total Revenue</h5>
+        <h2 style="color: #5c162e;" class="heritage-title">₹<%= number_with_delimiter(@total_revenue.to_i) %></h2>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card heritage-card border-0 shadow-sm p-4 text-center h-100">
+        <h5 class="text-muted text-uppercase fw-bold mb-3">Active Stays</h5>
+        <h2 style="color: #b8860b;" class="heritage-title"><%= @active_bookings_count %></h2>
+      </div>
+    </div>
+  </div>
+
+  <!-- Master Guest Ledger -->
+  <h4 class="fw-bold mb-3" style="color: #5c162e;">Master Guest Ledger</h4>
+  <div class="card heritage-card border-0 shadow-sm overflow-hidden">
+    <div class="card-pattern-top"></div>
+    <div class="card-body p-0 table-responsive">
+      <table class="table table-hover mb-0">
+        <thead style="background-color: #fdfbf7;">
+          <tr>
+            <th class="px-4 py-3" style="color: #5c162e;">Guest Email</th>
+            <th class="py-3" style="color: #5c162e;">Room</th>
+            <th class="py-3" style="color: #5c162e;">Check-in</th>
+            <th class="py-3" style="color: #5c162e;">Check-out</th>
+            <th class="px-4 py-3" style="color: #5c162e;">Status</th>
+            <th class="px-4 py-3 text-end" style="color: #5c162e;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if @all_bookings.empty? %>
+            <tr>
+              <td colspan="6" class="text-center py-5 text-muted">No bookings found in the system.</td>
+            </tr>
+          <% else %>
+            <% @all_bookings.each do |booking| %>
+              <tr>
+                <td class="px-4 py-3 align-middle fw-bold"><%= booking.user.email %></td>
+                <td class="py-3 align-middle"><%= booking.room.room_type %></td>
+                <td class="py-3 align-middle"><%= booking.check_in.strftime("%b %d, %Y") %></td>
+                <td class="py-3 align-middle"><%= booking.check_out.strftime("%b %d, %Y") %></td>
+                <td class="px-4 py-3 align-middle">
+                  <span class="badge" style="background-color: #b8860b;"><%= booking.status %></span>
+                </td>
+                <td class="px-4 py-3 text-end align-middle">
+                  <%= button_to "Delete", admin_booking_path(booking), 
+                        method: :delete, 
+                        data: { turbo_confirm: "Are you sure you want to permanently delete this reservation?" }, 
+                        class: "btn btn-danger btn-sm rounded-pill fw-bold" %>
+                </td>
+              </tr>
+            <% end %>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

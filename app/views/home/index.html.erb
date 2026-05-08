@@ -1,0 +1,42 @@
+
+
+<div class="container mt-5 mb-5">
+  <div class="text-center mb-5">
+    <h1 class="display-4 heritage-title">The Ananda Heritage</h1>
+    <p class="lead heritage-subtitle fs-4 mt-2">Timeless Elegance. Unforgettable Stays.</p>
+  </div>
+
+  <div class="row g-4 mt-2">
+    <% @rooms.each do |room| %>
+      <div class="col-md-4">
+        <div class="card h-100 heritage-card">
+          <!-- The CSS Pattern Header -->
+          <div class="card-pattern-top"></div>
+          
+          <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <h4 class="card-title room-title mb-0"><%= room.room_type %></h4>
+              
+              <%# Changed the badge text to fit the luxury theme %>
+              <% if room.room_type == 'Executive Penthouse' %>
+                <span class="badge rounded-pill text-dark" style="background-color: #b8860b;">Premium</span>
+              <% end %>
+            </div>
+            
+            <h6 class="text-muted mb-4" style="font-size: 0.9rem;">
+              Room <%= room.room_number %> &nbsp;|&nbsp; Up to <%= room.capacity %> Guests
+            </h6>
+            
+            <p class="card-text text-secondary lh-lg"><%= room.description %></p>
+          </div>
+          
+          <div class="card-footer bg-transparent border-0 text-center pb-4 pt-0 px-4">
+            <hr style="border-color: #e2d5c5; margin-bottom: 1.5rem; opacity: 0.5;">
+            <h5 class="fw-bold price-text mb-4">₹<%= number_with_delimiter(room.price_per_night.to_i) %> <span class="text-muted fs-6 fw-normal">/ night</span></h5>
+            <%= link_to "Reserve This Room", new_room_booking_path(room), class: "btn btn-heritage w-100 py-3 text-decoration-none d-block" %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>

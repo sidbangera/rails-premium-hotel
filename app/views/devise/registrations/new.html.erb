@@ -1,0 +1,45 @@
+<div class="container mt-5 mb-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+      <div class="card heritage-card shadow-sm border-0">
+        <div class="card-pattern-top"></div>
+        <div class="card-body p-4 p-md-5">
+          <div class="text-center mb-4">
+            <h2 class="heritage-title">Join The Ananda</h2>
+            <p class="heritage-subtitle fs-5 mt-2">Create your guest profile</p>
+          </div>
+
+          <%= form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
+            <%= render "devise/shared/error_messages", resource: resource %>
+
+            <div class="mb-3">
+              <%= f.label :email, class: "form-label fw-bold" %><br />
+              <%= f.email_field :email, autofocus: true, autocomplete: "email", class: "form-control p-3" %>
+            </div>
+
+            <div class="mb-3">
+              <%= f.label :password, class: "form-label fw-bold" %>
+              <% if @minimum_password_length %>
+                <span class="text-muted small">(<%= @minimum_password_length %> characters minimum)</span>
+              <% end %><br />
+              <%= f.password_field :password, autocomplete: "new-password", class: "form-control p-3" %>
+            </div>
+
+            <div class="mb-4">
+              <%= f.label :password_confirmation, class: "form-label fw-bold" %><br />
+              <%= f.password_field :password_confirmation, autocomplete: "new-password", class: "form-control p-3" %>
+            </div>
+
+            <div class="d-grid mt-4">
+              <%= f.submit "Register", class: "btn btn-heritage py-3 fw-bold" %>
+            </div>
+          <% end %>
+
+          <div class="text-center mt-4 devise-links">
+            <%= render "devise/shared/links" %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

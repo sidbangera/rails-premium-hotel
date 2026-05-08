@@ -1,0 +1,143 @@
+<!-- Flatpickr CSS & JS (Pulled via CDN for instant setup) -->
+
+<div class="container mt-5 mb-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      
+      <div class="card heritage-card shadow border-0">
+        <div class="card-pattern-top"></div>
+        <div class="card-body p-5">
+          
+          <div class="text-center mb-4">
+            <h2 class="heritage-title">Secure Your Reservation</h2>
+            <p class="text-muted" style="font-family: 'Playfair Display', serif; font-style: italic;">
+              Booking the <%= @room.room_type %>
+            </p>
+          </div>
+
+          <!-- Room Summary Box -->
+          <div class="p-4 mb-4" style="background-color: #fdfbf7; border: 1px solid #e2d5c5; border-radius: 6px;">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="fw-bold text-dark">Room Rate:</span>
+              <span class="heritage-title fs-5">₹<%= number_with_delimiter(@room.price_per_night.to_i) %> / night</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="fw-bold text-dark">Capacity:</span>
+              <span class="text-muted">Up to <%= @room.capacity %> Guests</span>
+            </div>
+          </div>
+
+ <!-- The Booking Form -->
+          <%= form_with model: [@room, @booking], local: true do |f| %>
+
+            <% if @booking.errors.any? %>
+              <div class="alert alert-danger" style="background-color: #f8d7da; border-left: 4px solid #5c162e;">
+                <ul class="mb-0">
+                  <% @booking.errors.full_messages.each do |msg| %>
+                    <li><%= msg %></li>
+                  <% end %>
+                </ul>
+              </div>
+            <% end %>
+            
+            <div class="row mb-4">
+              <div class="col-md-6 mb-3 mb-md-0">
+                <%= f.label :check_in, "Check-in Date", class: "form-label fw-bold" %>
+                <%= f.text_field :check_in, id: "check_in_input", class: "form-control p-3 date-picker", placeholder: "Select Date", required: true %>
+              </div>
+              
+              <div class="col-md-6">
+                <%= f.label :check_out, "Check-out Date", class: "form-label fw-bold" %>
+                <%= f.text_field :check_out, id: "check_out_input", class: "form-control p-3 date-picker", placeholder: "Select Date", required: true %>
+              </div>
+            </div>
+
+            <!-- NEW: Dynamic Price Summary Box (Hidden by default) -->
+            <div id="price-summary-box" class="p-3 mb-4 d-none" style="background-color: #f8f9fa; border-left: 4px solid #b8860b; border-radius: 4px;">
+              <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted">₹<%= number_with_delimiter(@room.price_per_night.to_i) %> x <span id="nights-count">0</span> nights</span>
+                <span class="fw-bold" id="total-price">₹0</span>
+              </div>
+              <hr style="border-color: #e2d5c5; margin: 0.5rem 0;">
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="fw-bold text-dark fs-5">Total Due</span>
+                <span class="heritage-title fs-4" style="color: #5c162e;" id="grand-total">₹0</span>
+              </div>
+            </div>
+
+            <div class="d-grid mt-4">
+              <%= f.submit "Confirm Reservation", class: "btn btn-heritage py-3 fw-bold fs-5", id: "submit-btn" %>
+            </div>
+
+          <% end %>
+
+          <div class="text-center mt-4">
+            <%= link_to "← Cancel and return to rooms", root_path, class: "text-decoration-none fw-bold", style: "color: #b8860b;" %>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Activate the JavaScript Date Picker & Math Logic -->
+<script>
+  document.addEventListener("turbo:load", initCheckout);
+  document.addEventListener("DOMContentLoaded", initCheckout);
+
+  function initCheckout() {
+    // Grab the room price injected safely from Rails
+    const pricePerNight = <%= @room.price_per_night.to_i %>;
+    
+    // Initialize Flatpickr and trigger math whenever dates change
+    flatpickr(".date-picker", {
+      minDate: "today",
+      dateFormat: "Y-m-d", 
+      altInput: true,
+      altFormat: "d/m/Y",
+      disableMobile: true,
+      onChange: calculateTotal
+    });
+
+    function calculateTotal() {
+      // Flatpickr creates hidden inputs for the real Y-m-d dates, we grab those
+      const checkInVal = document.getElementById('check_in_input').value;
+      const checkOutVal = document.getElementById('check_out_input').value;
+
+      if (checkInVal && checkOutVal) {
+        const checkInDate = new Date(checkInVal);
+        const checkOutDate = new Date(checkOutVal);
+        
+        // Calculate the difference in time, then convert to days
+        const timeDifference = checkOutDate.getTime() - checkInDate.getTime();
+        const daysDifference = Math.ceil(timeDifference / (1000 * 3600 * 24));
+
+        const summaryBox = document.getElementById('price-summary-box');
+        const submitBtn = document.getElementById('submit-btn');
+
+        if (daysDifference > 0) {
+          // Valid dates! Do the math.
+          const totalCost = daysDifference * pricePerNight;
+          
+          // Format with Indian Rupee commas (e.g., 2,25,000)
+          const formattedTotal = totalCost.toLocaleString('en-IN');
+          
+          document.getElementById('nights-count').innerText = daysDifference;
+          document.getElementById('total-price').innerText = '₹' + formattedTotal;
+          document.getElementById('grand-total').innerText = '₹' + formattedTotal;
+          
+          // Show the box and enable the button
+          summaryBox.classList.remove('d-none');
+          submitBtn.disabled = false;
+        } else {
+          // Invalid dates (Check-out is before or same as Check-in)
+          summaryBox.classList.add('d-none');
+          submitBtn.disabled = true;
+          alert("Check-out date must be after Check-in date.");
+        }
+      }
+    }
+  }
+</script>

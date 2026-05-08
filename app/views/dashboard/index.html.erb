@@ -1,0 +1,53 @@
+<div class="container mt-5 mb-5">
+  <h2 class="heritage-title mb-1">Your Reservations</h2>
+  <p class="text-muted mb-4" style="font-family: 'Playfair Display', serif; font-style: italic;">Manage your stays at The Ananda</p>
+
+  <% if @bookings.empty? %>
+    <div class="card heritage-card text-center p-5 border-0 shadow-sm">
+      <h4 class="text-muted">You have no upcoming trips.</h4>
+      <%= link_to "Explore Rooms", root_path, class: "btn btn-heritage mt-3 mx-auto", style: "width: 200px;" %>
+    </div>
+  <% else %>
+    <div class="row">
+      <% @bookings.each do |booking| %>
+        <div class="col-md-6 mb-4">
+          <div class="card heritage-card shadow-sm border-0 h-100">
+            <div class="card-pattern-top"></div>
+            <div class="card-body p-4">
+              
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold mb-0" style="color: #5c162e;"><%= booking.room.room_type %></h4>
+                <span class="badge" style="background-color: #b8860b;"><%= booking.status %></span>
+              </div>
+
+              <hr style="border-color: #e2d5c5;">
+
+              <div class="row mb-3 mt-3">
+                <div class="col-6">
+                  <small class="text-muted text-uppercase fw-bold">Check-In</small><br>
+                  <span class="fs-5"><%= booking.check_in.strftime("%B %d, %Y") %></span>
+                </div>
+                <div class="col-6">
+                  <small class="text-muted text-uppercase fw-bold">Check-Out</small><br>
+                  <span class="fs-5"><%= booking.check_out.strftime("%B %d, %Y") %></span>
+                </div>
+              </div>
+
+              <div class="d-flex justify-content-between align-items-center mt-4 pt-3" style="border-top: 1px dashed #e2d5c5;">
+                <div class="text-muted small">
+                  Booking ID: #<%= booking.id %>
+                </div>
+                
+                <div class="d-flex gap-2">
+                    <%= link_to "Edit Dates", edit_booking_path(booking), class: "btn btn-sm text-dark bg-secondary bg-opacity-10 border-0 fw-bold px-3 py-2 rounded-3 hover-shadow" %>
+                  <%= button_to "Cancel", booking_path(booking), method: :delete, data: { turbo_confirm: "Are you sure?" }, class: "btn btn-sm text-danger bg-danger bg-opacity-10 border-0 fw-bold px-3 py-2 rounded-3 hover-shadow" %>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</div>
